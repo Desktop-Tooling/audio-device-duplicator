@@ -1,0 +1,89 @@
+command "audio-device-duplicator" {
+    title "Audio Device Duplicator"
+    summary "Virtual audio cable, device duplicator, and self-healing Windows APO bridge"
+    description "Routes and duplicates Windows audio inputs across devices or an included virtual audio cable with automatic sample-rate resampling, N-to-M channel mixdown, and self-healing APO endpoint recovery across slow boots and USB/Bluetooth GUID churn."
+    homepage "https://desktop-tooling.github.io/audio-device-duplicator"
+    docs "https://desktop-tooling.github.io/docs/audio-device-duplicator/"
+    issues "https://github.com/Desktop-Tooling/audio-device-duplicator/issues"
+
+    section "start" {
+        summary "Common commands to run first"
+        inline true
+        content "audio-device-duplicator <command> [options]"
+
+        example "List capture, render, and virtual cable endpoints" "audio-device-duplicator devices --json"
+        example "Bridge a microphone to the virtual audio cable with auto-mixdown" "audio-device-duplicator duplicate --from \"Microphone\" --to \"Cable Input\""
+        example "Watch endpoints and auto-heal APO bindings across reconnects" "audio-device-duplicator watch --dry-run"
+        example "Plan or verify Windows APO FxProperties registration" "audio-device-duplicator apo status --json"
+        example "Check virtual cable driver, APO DLL, and WASAPI readiness" "audio-device-duplicator doctor"
+    }
+
+    section "commands" {
+        summary "Subcommands"
+        inline true
+
+        section "devices" {
+            summary "Enumerate Windows capture, render, and virtual audio cable endpoints"
+            content "audio-device-duplicator devices [--json]"
+
+            dominance "high" {
+                option "--json" "Emit structured JSON endpoint list with formats, VID/PID, and virtual cable flags"
+            }
+        }
+
+        section "duplicate" {
+            summary "Duplicate audio from source endpoint to target endpoint with automatic resampling and mixdown"
+            content "audio-device-duplicator duplicate --from <match> --to <match> [options]"
+
+            dominance "high" {
+                option "--from" "Source capture device name, VID/PID, or GUID substring"
+                option "--to" "Target render/virtual-cable device name, VID/PID, or GUID substring"
+                option "--seconds" "Stop automatically after N seconds (default: run until Ctrl+C)"
+            }
+            dominance "medium" {
+                option "--mixdown" "Channel mode: auto, mono-to-stereo, stereo-to-mono, matrix, passthrough"
+                option "--sync-format" "Attempt to align virtual endpoint format to source device"
+            }
+        }
+
+        section "watch" {
+            summary "Run the IMMNotificationClient self-healing watcher for slow-boot and reconnect GUID churn"
+            content "audio-device-duplicator watch [--config <path>] [--dry-run] [--seconds <N>]"
+
+            dominance "high" {
+                option "--dry-run" "Inspect and log GUID-churn recovery actions without writing Registry or restarting audiosrv"
+                option "--config" "Path to add-config.sdl device binding rules"
+                option "--seconds" "Run watcher loop for N seconds (default: continuous)"
+            }
+        }
+
+        section "apo" {
+            summary "Inspect, plan, register, or repair Audio Device Duplicator COM APO bindings"
+            content "audio-device-duplicator apo <status|plan|apply|remove> [options]"
+
+            dominance "high" {
+                option "--device" "Device name, VID/PID, or endpoint GUID to target"
+                option "--dry-run" "Print planned HKLM FxProperties changes without modifying Registry"
+                option "--json" "Output structured JSON report"
+            }
+        }
+
+        section "driver" {
+            summary "Inspect virtual audio cable WDK driver status and setup instructions"
+            content "audio-device-duplicator driver [--json]"
+
+            dominance "high" {
+                option "--json" "Output driver detection and endpoint pairing status as JSON"
+            }
+        }
+
+        section "doctor" {
+            summary "Check Windows Core Audio, virtual cable driver, add_apo.dll, and format health"
+            content "audio-device-duplicator doctor [--json]"
+
+            dominance "high" {
+                option "--json" "Output diagnostic readiness JSON"
+            }
+        }
+    }
+}

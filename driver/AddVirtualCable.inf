@@ -1,0 +1,93 @@
+; Audio Device Duplicator — WaveRT Virtual Audio Cable INF
+; Installs a paired Render ("Cable Input") and Capture ("Cable Output") virtual audio endpoint.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = MEDIA
+ClassGUID   = {4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+DriverVer   = 12/03/2026,0.1.0.0
+CatalogFile = AddVirtualCable.cat
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+AddVirtualCable.sys = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[Manufacturer]
+%MfgName% = Standard,NTamd64,NTarm64
+
+[Standard.NTamd64]
+%DeviceDesc% = AddVirtualCable_Device, ROOT\ADDVIRTUALCABLE
+
+[Standard.NTarm64]
+%DeviceDesc% = AddVirtualCable_Device, ROOT\ADDVIRTUALCABLE
+
+[AddVirtualCable_Device.NT]
+Include     = ks.inf,wdmaudio.inf
+Needs       = KS.Registration,WDMAUDIO.Registration
+CopyFiles   = AddVirtualCable.CopyList
+AddReg      = AddVirtualCable.AddReg
+
+[AddVirtualCable_Device.NT.Services]
+AddService = AddVirtualCable, 0x00000002, AddVirtualCable_Service_Inst
+
+[AddVirtualCable_Service_Inst]
+DisplayName    = %ServiceDesc%
+ServiceType    = 1 ; SERVICE_KERNEL_DRIVER
+StartType      = 3 ; SERVICE_DEMAND_START
+ErrorControl   = 1 ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\AddVirtualCable.sys
+
+[AddVirtualCable.CopyList]
+AddVirtualCable.sys
+
+[AddVirtualCable.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,swmidi,redbook"
+HKR,,Driver,,AddVirtualCable.sys
+HKR,Drivers,SubClasses,,"wave,topology"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%DeviceDesc%
+HKR,Drivers\topology\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\topology\wdmaud.drv,Description,,%DeviceDesc%
+
+[AddVirtualCable_Device.NT.Interfaces]
+AddInterface = %KSCATEGORY_AUDIO%,%KSNAME_WaveCable%,AddVirtualCable.Interface.Wave
+AddInterface = %KSCATEGORY_RENDER%,%KSNAME_WaveCable%,AddVirtualCable.Interface.Wave
+AddInterface = %KSCATEGORY_CAPTURE%,%KSNAME_WaveCable%,AddVirtualCable.Interface.Wave
+AddInterface = %KSCATEGORY_TOPOLOGY%,%KSNAME_TopoCable%,AddVirtualCable.Interface.Topo
+
+[AddVirtualCable.Interface.Wave]
+AddReg = AddVirtualCable.Interface.Wave.AddReg
+
+[AddVirtualCable.Interface.Wave.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CableFriendlyName%
+
+[AddVirtualCable.Interface.Topo]
+AddReg = AddVirtualCable.Interface.Topo.AddReg
+
+[AddVirtualCable.Interface.Topo.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CableTopoFriendlyName%
+
+[Strings]
+ProviderName         = "Desktop-Tooling"
+MfgName              = "Desktop-Tooling"
+DiskName             = "Audio Device Duplicator Virtual Cable Driver Disk"
+DeviceDesc           = "Audio Device Duplicator Virtual Audio Cable"
+ServiceDesc          = "Audio Device Duplicator WaveRT Virtual Cable Driver"
+CableFriendlyName    = "Audio Device Duplicator (Virtual Cable)"
+CableTopoFriendlyName = "Audio Device Duplicator Topology"
+KSCATEGORY_AUDIO     = "{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER    = "{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_CAPTURE   = "{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_TOPOLOGY  = "{DDA54A40-1E4C-11D1-A050-405705C10000}"
+KSNAME_WaveCable     = "WaveCable"
+KSNAME_TopoCable     = "TopoCable"
+Proxy.CLSID          = "{17CCA71B-ECD7-11D0-B908-00A0C9223196}"

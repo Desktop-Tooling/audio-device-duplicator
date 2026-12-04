@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: D Libraries, APO & CLI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+      - name: Test core library
+        shell: bash
+        run: dub test :core --compiler="$DC"
+      - name: Test Windows library and APO (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          dub test :windows --compiler="$DC"
+          dub test :apo --compiler="$DC"
+          dub build :apo --compiler="$DC" --build=release
+      - name: Test and build root CLI
+        shell: bash
+        run: |
+          dub test --compiler="$DC"
+          dub build --compiler="$DC" --build=release
+          ./bin/audio-device-duplicator --headless

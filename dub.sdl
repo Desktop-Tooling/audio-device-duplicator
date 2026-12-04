@@ -1,0 +1,52 @@
+name "audio-device-duplicator"
+description "Virtual audio cable, audio device duplicator, and self-healing Windows APO bridge with automatic sample-rate and channel-width detection/mixdown"
+authors "Desktop-Tooling"
+copyright "Copyright (c) 2026, Desktop-Tooling"
+license "MIT"
+
+stringImportPaths "."
+sourcePaths "source"
+importPaths "source"
+
+dependency "audio-device-duplicator:core" version="*"
+dependency "audio-device-duplicator:windows" version="*"
+dependency "prohelp" version="~>0.2.5"
+dependency "tgc" version="~>0.2.0"
+dependency "dui" version="~>0.1.6"
+dependency "dew" version="~>0.1.9"
+
+libs "ole32" "oleaut32" "uuid" "advapi32" "user32" "shell32" "kernel32" "avrt" platform="windows"
+
+configuration "application" {
+    targetType "executable"
+    targetPath "bin"
+    targetName "audio-device-duplicator"
+    mainSourceFile "source/app.d"
+    versions "Tgc_default" "DewHeadless"
+}
+
+configuration "windowed" {
+    targetType "executable"
+    targetPath "bin"
+    targetName "audio-device-duplicator-gui"
+    mainSourceFile "source/app.d"
+    versions "Tgc_default" "AddWindowed"
+    subConfiguration "dew" "gpu"
+    dependency "glfw-d" version="~>1.1.2"
+    dependency "vello-d" version="~>0.1.4"
+    lflags "/SUBSYSTEM:WINDOWS" "/ENTRY:wmainCRTStartup" "/LIBPATH:$VELLO_BRIDGE_DIR" platform="windows"
+    libs "vello_bridge" "advapi32" "userenv" "ws2_32" "bcrypt" "ntdll" "kernel32" "shell32" "ole32" "oleaut32" "uuid" "comdlg32" "user32" "avrt" platform="windows"
+    lflags "-L$VELLO_BRIDGE_DIR" platform="posix"
+    libs "vello_bridge" "pthread" "dl" "m" platform="posix"
+}
+
+configuration "unittest" {
+    targetType "executable"
+    targetPath "bin"
+    mainSourceFile "source/app.d"
+    versions "Tgc_default" "DewHeadless" "AddTest"
+}
+
+subPackage "./libs/core"
+subPackage "./libs/windows"
+subPackage "./libs/apo"

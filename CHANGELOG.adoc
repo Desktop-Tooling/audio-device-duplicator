@@ -1,0 +1,11 @@
+= Changelog
+:toclevels: 3
+
+== 2026-12-03
+
+=== Initial release (`v0.1.0`)
+
+* Built `audio-device-duplicator:core` (`@nogc nothrow` SPSC ring buffer, N-to-M channel mixdown matrix, 4-point cubic Hermite streaming resampler, hardware VID/PID + `ContainerId` device identity matcher, and SDL config persistence).
+* Built `audio-device-duplicator:windows` (read-only MMDevice endpoint enumeration, MMCSS `Pro Audio` WASAPI capture-to-render duplicator bridge, `IMMNotificationClient` self-healing watcher, and `--dry-run`-safe `FxProperties` APO registry planner).
+* Built `audio-device-duplicator:apo` (`add_apo.dll` COM `IAudioProcessingObjectRT` server) and WaveRT virtual audio cable driver scaffolding (`driver/AddVirtualCable.inf`).
+* Shipped OpenShellOrg `prohelp` CLI (`help.sdl`), pure-D `tgc` + `dui` + `dew` + `vello-d` desktop patchbay GUI, and WiX v5 x64 MSI installer. See link:changelog-details/2026-12-03%20-%20initial-release.adoc[initial release details].

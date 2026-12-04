@@ -1,0 +1,19 @@
+name: Driver WDK Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  wdk-prep:
+    name: Prepare Virtual Cable INF & Source
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run driver prep script
+        shell: pwsh
+        run: .\driver\build-driver.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: add-virtual-cable-inf
+          path: dist/driver/
+          retention-days: 14

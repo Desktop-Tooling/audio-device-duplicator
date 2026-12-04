@@ -1,0 +1,12 @@
+= 2026-12-03
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== Initial release (`v0.1.0`)
+
+Initial release of **Audio Device Duplicator** (`Desktop-Tooling/audio-device-duplicator`), providing:
+
+* **Virtual Audio Cable & Duplicator Bridge:** Real-time WASAPI capture-to-render audio routing with automatic sample-rate conversion (`StreamingResampler`) and channel-width mixdown (`ChannelMixer`: mono-to-stereo, stereo-to-mono, and ITU-R BS.775 multi-channel folddown).
+* **Self-Healing APO Watcher:** `IMMNotificationClient` endpoint monitor matching re-enumerated USB/Bluetooth devices by `ContainerId`, `VID/PID`, and friendly name rather than volatile Endpoint GUIDs.
+* **User-Mode COM APO (`add_apo.dll`):** Strictly `@nogc nothrow` `IAudioProcessingObjectRT::APOProcess` implementation.
+* **Standalone & Bundled Distribution:** Ships solo via WiX v5 MSI (`AudioDeviceDuplicator-0.1.0-x64.msi`), as DUB packages (`:core`, `:windows`, `:apo`), and bundled inside Secure Voice Changer.

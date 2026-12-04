@@ -1,0 +1,9 @@
+name "core"
+description "Lock-free @nogc audio ring buffer, channel mixdown matrix, cubic Hermite resampler, and hardware-identity matcher"
+authors "Desktop-Tooling"
+copyright "Copyright (c) 2026, Desktop-Tooling"
+license "MIT"
+
+targetType "library"
+sourcePaths "source"
+importPaths "source"

@@ -1,0 +1,54 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="Audio Device Duplicator"
+    Manufacturer="Desktop-Tooling"
+    Version="0.1.0.0"
+    UpgradeCode="8A2F7B41-3C9E-4D15-A842-90F4B3C12D01"
+    Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Audio Device Duplicator is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="CompanyDir" Name="Desktop-Tooling">
+        <Directory Id="INSTALLDIR" Name="AudioDeviceDuplicator">
+          <Directory Id="DRIVERDIR" Name="driver" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="Audio Device Duplicator" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="Audio Device Duplicator" Level="1">
+      <ComponentGroupRef Id="ProductFiles" />
+    </Feature>
+
+    <ComponentGroup Id="ProductFiles" Directory="INSTALLDIR">
+      <Component Id="CoreBinaries" Guid="91D5A820-6B1C-4E81-A011-2D3F4A5B6C01">
+        <File Id="CliExe" Source="$(var.StageDir)\audio-device-duplicator.exe" KeyPath="yes" />
+        <File Id="GuiExe" Source="$(var.StageDir)\audio-device-duplicator-gui.exe" />
+        <File Id="ApoDll" Source="$(var.StageDir)\add_apo.dll" />
+        <File Id="VelloBridgeDll" Source="$(var.StageDir)\vello_bridge.dll" />
+        <File Id="HelpSdl" Source="$(var.StageDir)\help.sdl" />
+      </Component>
+
+      <Component Id="DriverFiles" Directory="DRIVERDIR" Guid="91D5A820-6B1C-4E81-A011-2D3F4A5B6C02">
+        <File Id="DriverInf" Source="$(var.StageDir)\driver\AddVirtualCable.inf" KeyPath="yes" />
+        <File Id="DriverReadme" Source="$(var.StageDir)\driver\README.md" />
+      </Component>
+
+      <Component Id="StartMenuShortcut" Directory="AppMenuFolder" Guid="91D5A820-6B1C-4E81-A011-2D3F4A5B6C03">
+        <Shortcut
+          Id="GuiStartShortcut"
+          Name="Audio Device Duplicator"
+          Description="Virtual audio cable, device duplicator, and self-healing Windows APO bridge"
+          Target="[INSTALLDIR]audio-device-duplicator-gui.exe"
+          WorkingDirectory="INSTALLDIR" />
+        <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Desktop-Tooling\AudioDeviceDuplicator" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Package>
+</Wix>

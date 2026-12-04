@@ -1,0 +1,14 @@
+name "apo"
+description "Zero-allocation Windows COM Audio Processing Object DLL (add_apo.dll) implementing IAudioProcessingObjectRT"
+authors "Desktop-Tooling"
+copyright "Copyright (c) 2026, Desktop-Tooling"
+license "MIT"
+
+targetType "dynamicLibrary"
+targetPath "../../bin"
+targetName "add_apo"
+sourcePaths "source"
+importPaths "source"
+
+dependency "audio-device-duplicator:core" version="*"
+libs "ole32" "oleaut32" "uuid" "advapi32" "user32" "kernel32" platform="windows"

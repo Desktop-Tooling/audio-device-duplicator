@@ -36,24 +36,30 @@ jobs:
         run: |
           dotnet tool install --global wix --version 5.0.2
           .\scripts\build-msi.ps1
+      - name: Emit update feed manifest and checksums
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+          if (-not $ver) { $ver = (Get-Content VERSION -Raw).Trim() }
+          git clone --depth 1 https://github.com/dev-centr/app-essentials.git "$env:RUNNER_TEMP\app-essentials"
+          New-Item -ItemType Directory -Force -Path dist/release | Out-Null
+          Copy-Item dist/*.msi, bin/audio-device-duplicator.exe, bin/audio-device-duplicator-gui.exe, bin/add_apo.dll dist/release/ -ErrorAction SilentlyContinue
+          pwsh -NoProfile -File "$env:RUNNER_TEMP\app-essentials\scripts\emit-update-feed.ps1" `
+            -AppId "audio-device-duplicator" `
+            -Version $ver `
+            -RepoSlug "Desktop-Tooling/audio-device-duplicator" `
+            -ArtifactsDir "dist/release" `
+            -OutDir "dist/release"
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: audio-device-duplicator-windows-x64
-          path: |
-            dist/*.msi
-            bin/audio-device-duplicator.exe
-            bin/audio-device-duplicator-gui.exe
-            bin/add_apo.dll
+          path: dist/release/*
           retention-days: 30
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: |
-            dist/*.msi
-            bin/audio-device-duplicator.exe
-            bin/audio-device-duplicator-gui.exe
-            bin/add_apo.dll
+          files: dist/release/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

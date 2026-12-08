@@ -4,11 +4,13 @@ module add_ui.ui;
 import std.algorithm : max, min;
 import std.format : format;
 
+import app_essentials;
 import dew;
 import dew.layout;
 import dui;
 import dui.theme;
 import dui.theme_paint;
+import dui.updates_diagnostics;
 
 import add.core;
 import add.win;
@@ -35,6 +37,12 @@ struct AddSession
     AddUiModel model;
     AddLayoutHooks hooks;
     State!int tick = State!int(0);
+    State!bool updAutoCheck = State!bool(true);
+    State!bool updVerboseLogs = State!bool(false);
+    State!string updFeedback = State!string("");
+    State!float updScrollY = State!float(0);
+    bool showSettings;
+    AppEssentials essentials;
 
     void delegate() @safe onRefreshDevices;
     void delegate() @safe onToggleBridge;
@@ -45,11 +53,37 @@ struct AddSession
     {
         tick = tick.value + 1;
     }
+
+    void ensureEssentials() @trusted
+    {
+        if (essentials !is null)
+            return;
+        BuildInfo info;
+        info.appId = APP_NAME;
+        info.appName = APP_DISPLAY_NAME;
+        info.appVersion = APP_VERSION;
+        info.toolkit = "D + dui / dew / tgc";
+        info.repoSlug = "Desktop-Tooling/audio-device-duplicator";
+        info.issuesUrl = APP_REPO_URL ~ "/issues";
+        essentials = new AppEssentials(info, false);
+        auto selfPtr = &this;
+        essentials.daemonStatusProvider = () @trusted {
+            return format("bridge=%s, watcher=%s, cable=%s",
+                selfPtr.model.bridgeRunning ? "running" : "stopped",
+                selfPtr.model.watcherActive ? "active" : "idle",
+                selfPtr.model.driverStatus.virtualCablePresent ? "ready" : "fallback");
+        };
+    }
 }
 
-void bindAddStates(ref DuiApp app, ref AddSession s) @safe
+void bindAddStates(ref DuiApp app, ref AddSession s) @trusted
 {
     app.bind(s.tick);
+    app.bind(s.updAutoCheck);
+    app.bind(s.updVerboseLogs);
+    app.bind(s.updFeedback);
+    app.bind(s.updScrollY);
+    s.ensureEssentials();
 }
 
 private string truncateText(string text, size_t maxChars) @safe
@@ -62,9 +96,21 @@ private string truncateText(string text, size_t maxChars) @safe
 Widget buildAddRoot(ref AddSession s) @trusted
 {
     s.hooks.reset();
+    s.ensureEssentials();
 
-    auto header = Container().width(Length.percent(100)).height(50);
-    auto bodyContent = buildPatchbayBody(s);
+    auto sPtr = &s;
+    auto header = HStack(
+        Spacer(),
+        StyledButton(
+            s.showSettings ? "Back to Patchbay" : "Settings",
+            s.showSettings ? ButtonVariant.accent : ButtonVariant.bordered,
+            () @trusted {
+                sPtr.showSettings = !sPtr.showSettings;
+                sPtr.bump();
+            }
+        ).height(28)
+    ).padding(10).width(Length.percent(100)).height(50).alignItems(AlignItems.Center);
+    auto bodyContent = s.showSettings ? buildSettingsView(s) : buildPatchbayBody(s);
     auto footer = buildFooterBar(s);
 
     return hintSurface(
@@ -73,6 +119,75 @@ Widget buildAddRoot(ref AddSession s) @trusted
             .height(Length.percent(100))
             .alignItems(AlignItems.Stretch),
         SurfaceRole.window);
+}
+
+private Widget buildSettingsView(ref AddSession s) @trusted
+{
+    s.ensureEssentials();
+    auto snap = s.essentials.snapshot();
+    if (snap.autoCheckEnabled != s.updAutoCheck.value)
+        s.essentials.setAutoCheck(s.updAutoCheck.value);
+    if (snap.verboseLogging != s.updVerboseLogs.value)
+        s.essentials.setVerboseLogging(s.updVerboseLogs.value);
+
+    UpdatesDiagnosticsModel m;
+    m.appName = snap.appName;
+    m.currentVersion = snap.currentVersion;
+    m.buildId = snap.buildId;
+    m.installChannel = snap.installChannel;
+    m.updatePolicy = snap.updatePolicy;
+    m.updateStatus = snap.updateStatus;
+    m.statusMessage = snap.statusMessage;
+    m.latestVersion = snap.latestVersion;
+    m.managedCommand = snap.managedCommand;
+    m.releaseNotesUrl = snap.releaseNotesUrl;
+    m.canApply = snap.canApply;
+    m.busy = snap.busy;
+    m.osVersion = snap.osVersion;
+    m.toolkit = snap.toolkit;
+    m.daemonStatus = snap.daemonStatus;
+    m.configDir = snap.configDir;
+    m.dataDir = snap.dataDir;
+    m.executablePath = snap.executablePath;
+    m.logFilePath = snap.logFilePath;
+    m.logsDir = snap.logsDir;
+    m.feedbackMessage = s.updFeedback.value;
+
+    auto sPtr = &s;
+    UpdatesDiagnosticsActions acts;
+    acts.onCheckForUpdates = () @trusted {
+        sPtr.essentials.checkForUpdates();
+        sPtr.bump();
+    };
+    acts.onInstallUpdate = () @trusted {
+        sPtr.essentials.installUpdate();
+        sPtr.bump();
+    };
+    acts.onOpenReleaseNotes = () @trusted {
+        import std.process : browse;
+        auto cur = sPtr.essentials.snapshot();
+        if (cur.releaseNotesUrl.length)
+            browse(cur.releaseNotesUrl);
+    };
+    acts.onCopyDebugInfo = () @trusted {
+        const ok = sPtr.essentials.copyDebugInfo();
+        sPtr.updFeedback = ok ? "Copied redacted debug information." : "Clipboard copy unavailable.";
+    };
+    acts.onExportDebugDump = () @trusted {
+        auto p = sPtr.essentials.exportDebugDumpFile();
+        sPtr.updFeedback = "Exported debug dump to " ~ p;
+    };
+    acts.onOpenLogFile = () @trusted { sPtr.essentials.openLogFile(); };
+    acts.onOpenLogsFolder = () @trusted { sPtr.essentials.openLogsFolder(); };
+    acts.onSendFeedback = () @trusted {
+        import std.process : browse;
+        browse(APP_REPO_URL ~ "/issues");
+    };
+
+    auto section = UpdatesDiagnosticsSection(m, acts, s.updAutoCheck, s.updVerboseLogs);
+    return ScrollPanel(s.updScrollY, 540, Container(section).padding(16).width(Length.percent(100)))
+        .width(Length.percent(100))
+        .flexGrow(1);
 }
 
 private Widget buildFooterBar(ref AddSession s) @trusted
@@ -262,7 +377,7 @@ private void paintAddOverlays(ref NodeStore store, ref DisplayList list, ref Add
     list.textRun(40, 30, 14, true, "AUDIO DEVICE DUPLICATOR", ColorRgba.rgb(244, 247, 250));
     list.textRun(265, 29, 11, false, "//  Virtual Cable & Self-Healing APO", ColorRgba.rgb(148, 160, 174));
     if (w > 540)
-        list.textRun(w - 175, 29, 11, false, "v" ~ APP_VERSION ~ "  |  D + tgc", ColorRgba.rgb(140, 152, 164));
+        list.textRun(w - 300, 29, 11, false, "v" ~ APP_VERSION ~ "  |  D + tgc", ColorRgba.rgb(140, 152, 164));
 
     if (s.hooks.inputMeterWell.valid)
     {

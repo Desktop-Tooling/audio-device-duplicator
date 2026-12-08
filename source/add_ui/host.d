@@ -185,6 +185,14 @@ version (AddWindowed)
         DuiApp app;
         app.theme.current = patchbayStudioTokens();
         bindAddStates(app, session);
+        session.essentials.onBeforeApplyUpdate = () @trusted {
+            bridge.stop();
+            version (Windows)
+                watcher.stop();
+        };
+        session.essentials.onRequestQuit = () @trusted {
+            glfwSetWindowShouldClose(window, 1);
+        };
         app.init((ref UiBuilder ui) { return buildAddRoot(session); }, gpu);
         app.theme.current = patchbayStudioTokens();
 

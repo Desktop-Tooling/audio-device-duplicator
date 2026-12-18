@@ -60,12 +60,7 @@ int main(string[] args)
 
     auto helpCfg = InterceptConfig.fromContent(embeddedHelpKdl, "help.kdl");
 
-    // OpenShellOrg CLI Help (CH-n): bare invocation and ?, help, -h, --help render help.kdl via prohelp.
-    if (args.length < 2)
-    {
-        intercept([args[0], "-help"], helpCfg);
-        return 0;
-    }
+    // FreeCLI Help (CH-n): bare invocation shows welcome screen; help, -h, --help render help.kdl via prohelp.
     auto helpResult = interceptHelp(args, helpCfg);
     if (helpResult.consumed)
         return helpResult.exitCode;

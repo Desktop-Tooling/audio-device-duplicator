@@ -31,7 +31,7 @@
         <File Id="GuiExe" Source="$(var.StageDir)\audio-device-duplicator-gui.exe" />
         <File Id="ApoDll" Source="$(var.StageDir)\add_apo.dll" />
         <File Id="VelloBridgeDll" Source="$(var.StageDir)\vello_bridge.dll" />
-        <File Id="HelpSdl" Source="$(var.StageDir)\help.sdl" />
+        <File Id="HelpKdl" Source="$(var.StageDir)\help.kdl" />
       </Component>
 
       <Component Id="DriverFiles" Directory="DRIVERDIR" Guid="91D5A820-6B1C-4E81-A011-2D3F4A5B6C02">

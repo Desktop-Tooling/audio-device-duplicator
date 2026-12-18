@@ -22,7 +22,7 @@ It solves the three hardest reliability problems in Windows virtual audio routin
 ```text
 audio-device-duplicator/
 ├── dub.sdl                 # Root CLI + pure-D GPU desktop UI (tgc + dui + dew + vello-d)
-├── help.sdl                # Canonical OpenShellOrg CLI help schema (rendered by prohelp)
+├── help.kdl                # Canonical OpenShellOrg CLI help schema (rendered by prohelp)
 ├── source/                 # CLI entrypoint (`app.d`) and patchbay UI (`add_ui/`)
 ├── libs/
 │   ├── core/               # `audio-device-duplicator:core` — @nogc SPSC ring, mixer, resampler, identity matcher

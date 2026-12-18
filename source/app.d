@@ -22,7 +22,7 @@ import add.core;
 import add.win;
 import add_ui;
 
-private immutable string embeddedHelpSdl = import("help.sdl");
+private immutable string embeddedHelpKdl = import("help.kdl");
 
 version (Windows)
 {
@@ -58,9 +58,9 @@ int main(string[] args)
             attachParentConsoleIfPresent();
     }
 
-    auto helpCfg = InterceptConfig.fromContent(embeddedHelpSdl, "help.sdl");
+    auto helpCfg = InterceptConfig.fromContent(embeddedHelpKdl, "help.kdl");
 
-    // OpenShellOrg CLI Help (CH-n): bare invocation and ?, help, -h, --help render help.sdl via prohelp.
+    // OpenShellOrg CLI Help (CH-n): bare invocation and ?, help, -h, --help render help.kdl via prohelp.
     if (args.length < 2)
     {
         intercept([args[0], "-help"], helpCfg);

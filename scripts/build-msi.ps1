@@ -19,7 +19,7 @@ $required = @(
     (Join-Path $repoRoot "bin\audio-device-duplicator-gui.exe"),
     (Join-Path $repoRoot "bin\add_apo.dll"),
     (Join-Path $VelloBridgeDir "vello_bridge.dll"),
-    (Join-Path $repoRoot "help.sdl")
+    (Join-Path $repoRoot "help.kdl")
 )
 foreach ($f in $required) {
     if (-not (Test-Path $f)) { throw "Missing required staged artifact: $f" }

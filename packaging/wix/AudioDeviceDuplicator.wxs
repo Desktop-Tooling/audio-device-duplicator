@@ -2,7 +2,7 @@
   <Package
     Name="Audio Device Duplicator"
     Manufacturer="Desktop-Tooling"
-    Version="0.1.1.0"
+    Version="0.1.2.0"
     UpgradeCode="8A2F7B41-3C9E-4D15-A842-90F4B3C12D01"
     Scope="perMachine">
 
